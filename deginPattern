@@ -1,0 +1,763 @@
+					Core Design Pattern
+
+Creational Design -(Singleton,Factory,Builder)
+Structural Design-Adaptor ,Bridge 
+
+Singleton: Ensures a class has only one instance and provides a global point of access to it.
+
+
+Use Case: when we use Singleton Design pattern if we  have common shared data  and this data shared with multiple class then we use
+ singleton design pattern.
+---> java.lang.runtime class
+
+public class Singleton
+{
+private static Singleton instance;
+
+private Singleton()
+{
+}
+
+public static volitile Synchronized Singleton getInstance()
+{
+if(instance==null)
+{
+Synchronized(Singleton.class)
+{
+if(instance==null)
+{
+instance=new Singleton();
+}
+}
+} 
+return instance;
+}
+} 
+
+public class SingletonDesignTest {
+	public static void main(String[] args) {
+		
+		SingletonDesign ob= SingletonDesign.getInstance();
+		ob.hashCode();
+		
+		System.out.println(ob.hashCode());
+		
+		SingletonDesign ob1= SingletonDesign.getInstance();
+		System.out.println(	ob1.hashCode());
+		
+		System.out.println(ob1.hashCode()==ob1.hashCode());
+
+volatile prevents reordering of instructions.
+Thread-safe singleton
+Ensures that the object is fully constructed before any thread sees the reference.
+
+way to break Singleton Design pattern
+
+1.Reflection 2.readResolve() 3.clone()
+
+
+How to prevent Singleton Design Pattern from 1.Reflection 2.serialization 3.clone()
+
+from Reflection   add null check in constructor if we try to create instance it throw illegalStateException
+
+Singleton(instance!=null) 
+
+{
+throw new IllegalStateException("object already created");
+}
+
+from 2.serialization if we try to create instance to override readResolve() return same object
+
+override 
+private object readResolve()
+{
+return instance;   // it return same object
+}
+
+from clone()
+Override
+protected Object clone() throw CloneNotSupportedException
+{
+throw new CloneNotSupportedException("cloning is not supported in singleton");
+}
+
+
+								Enum Singleton Design Pattern
+
+public enum EnumSingleton {
+	
+	instance;
+	
+	private int value;
+
+	public int getValue() {
+		return value;
+	}
+
+	public void setValue(int value) {
+		this.value = value;
+	}
+	
+	
+	public void doSomething()
+	{
+		System.out.println("enum is doing some thing--"+value);
+	}
+	
+}
+
+public class EnumSingletonTest {
+
+	public static void main(String[] args) {
+		
+		EnumSingleton es=EnumSingleton.instance;
+		es.setValue(200);
+		es.doSomething();
+		
+		EnumSingleton es1=EnumSingleton.instance;
+		
+		System.out.println(es1.getValue());
+		
+		System.out.println("chech both are same--"+(es==es1));
+		
+	}
+}
+
+// why Enum is used
+
+Thread-Safe
+Serialization-Safe
+Reflection-Safe
+
+ Traditional Singleton Issues Solved by Enum  
+
+Multiple instances created by reflection - this problem Solved by Enum(Enum constructors cannot be accessed via reflection)
+Multiple instances created by serialization  - this problem Solved by Enum(Enum handles serialization internally)
+
+Complex thread-safe code-Enum is thread-safe by design
+
+
+
+					Factory Design Pattern
+
+Factory Design Pattern is creational design pattern that provide a way to create a object without specifying which class create the object.But client get the object through the abstraction(interface or abstract class)
+
+
+step 1- create the interface
+
+public interface Vehicle
+{
+public void start();
+}
+
+step 2 create implementation classes
+
+public class Bike implements Vehicle
+{
+
+public void start()
+{
+sop("bike is start");
+}
+}
+
+public class Car implements Vehicle
+{
+
+public void start()
+{
+sop("car is start");
+}
+}
+
+step 3 
+
+Factory class
+
+public class VehicleFactory
+{
+public static Vehicle getVehicle(String type)
+{
+if(type.ignoreEqualsCase("bike"))
+{
+return new Bike();
+}
+else if(type.ignoreEqualsCase("car"))
+{
+return new Car();
+}
+return null;
+}
+}
+
+public class Test
+{
+main()
+{
+Vehicle vechile1=VehicleFactory.getVehicle("bike");
+vehicle1.start();
+Vehicle vechile2=VehicleFactory.getVehicle("car");
+
+vehicle2.start();
+}}
+
+
+					Builder Design Pattern
+
+Builder Design Pattern is creational design pattern it helps to construct the complex object step by step.it also helps where object have complex properties 
+
+example Vehicle 
+Vehicle is a product
+
+class Vehicle
+{
+String engine;
+int wheels;
+String body;
+}
+
+Builder Interface  // used to build the vechile parts
+
+interface VehicleBuilder
+{
+void buildEngine();
+buildWheels();
+buildBody();
+Vechile getVehicle();
+}
+
+concrete Builder Car
+class CarBuilder implements VechileBuilder
+{
+Vehicle vehicle =new Vehicle();
+
+void buildEngine()
+{
+vehicle.engine="B6";
+}
+
+Director class define the steps and uses a builder to construct a vehicle
+
+
+create main class to take the responsibility to  create object 
+
+
+Adapter Pattern
+
+
+- Purpose: Converts an interface into another interface that clients expect.
+
+
+
+SOLID PRINCILPE
+
+SOLID Acronym
+S : Single Responsibility Principle (SRP)
+O : Open closed Principle (OSP)
+L : Liskov substitution Principle (LSP)
+I : Interface Segregation Principle (ISP)
+D : Dependency Inversion Principle (DIP)
+
+S : Single Responsibility Principle (SRP)-According to this principle every java class must perform a single functionality
+
+public class BankService
+{
+public long deposite(long amount,String accNo)
+{
+return 0;
+}
+
+public long wirhDraw(long amount,String accNo)
+{
+return 0;
+}
+
+public void printPassbook()
+{
+............
+.........
+}
+
+public void getIntestInfo(String loanType)
+{
+if(loanType.equals("homeLoan"))
+{
+LOGIC
+}
+if(loanType.equals("homeLoan"))
+{
+if(loanType.equals("carLoan"))
+}
+
+public void getOTP(Sting medium)
+{
+if(medium.equals("email"))
+{
+.................
+}
+
+}
+
+}
+
+in above program a java class have 5 functionalities  it is not follow the Single Responsibility Principle
+
+implements  S : Single Responsibility Principle (SRP)
+
+ create seprate class for amount deposit and withDraw
+
+public class BankService {
+
+    public long deposit(long amount, String accountNo) {
+        //deposit amount
+        return 0;
+    }
+
+    public long withDraw(long amount, String accountNo) {
+        //withdraw amount
+        return 0;
+    } }
+
+create seprate class for LoanServic
+
+public class LoanService {
+
+    public void getLoanInterestInfo(String loanType) {
+        if (loanType.equals("homeLoan")) {
+            //do some job
+        }
+        if (loanType.equals("personalLoan")) {
+            //do some job
+        }
+        if (loanType.equals("car")) {
+            //do some job
+        }    } }
+
+create seprate class for NotificationService 
+
+public class NotificationService {
+    public void sendOTP(String medium) {
+        if (medium.equals("email")) {
+            //write email related logic
+            //use JavaMailSenderAPI
+        }
+        if(medium.equals("mobile")){
+            //write logic using twillio API
+        }
+    }
+}
+
+create seprate class for PrinterService
+
+public class PrinterService {
+
+    public void printPassbook() {
+        //update transaction info in passbook
+    }
+}
+
+  
+O : Open closed Principle (OSP):According to this principle every java class ,module or function should be open for extension but closed for any modification 
+
+  
+public class NotificationService {
+    public void sendOTP(String medium) {
+        if (medium.equals("email")) {
+            //write email related logic
+            //use JavaMailSenderAPI
+        }
+        if(medium.equals("mobile")){
+
+            //write logic using twillio API
+        }
+    }
+}
+
+ At this time NotificationService implement sendOTP by email and mobile in future i have a requirements send OTP BY whatapp then  in above class we add functionality notification through whatapp it is not compulsory every client support the whataap notification the it violet the  Open closed Principle (OCP)
+
+for this -if we want to add send OTP through  whatapp  create interface and extends the interface in all implementations like this
+
+public interface Notificationservice {
+
+    public void sendOTP(String medium);
+
+    public void sendTransactionReport(String medium);
+
+}
+
+public class EmailNotificationService implements Notificationservice {
+    public void sendOTP(String medium) {
+        //write logic to integrate with email api
+
+    }
+
+    public void sendTransactionReport(String medium) {
+        //write logic to integrate with email api
+    }
+}
+
+public class MobileNotificationService implements Notificationservice {
+    public void sendOTP(String medium) {
+        //write the logic to send otp to mobile
+        //twillo api
+
+    }
+
+    public void sendTransactionReport(String medium) {
+        //write the logic to send otp to mobile
+        //twillo api
+    }
+}
+
+public class WhatsAppNotificationService implements Notificationservice {
+
+    public void sendOTP(String medium) {
+        //logic to integrate whatsapp api
+    }
+
+    public void sendTransactionReport(String medium) {
+//logic to integrate whatsapp api
+    }
+}
+
+L : Liskov substitution Principle (LSP):According to this principle every drived class must be completely substituable for their base class
+
+public abstract class SocialMedia {
+
+    //@support WhatsApp,Facebook,Instagram
+    public abstract  void chatWithFriend();
+
+    //@support Facebook,Instagram
+    public abstract void publishPost(Object post);
+
+    //@support WhatsApp,Facebook,Instagram
+    public abstract  void sendPhotosAndVideos();
+
+    //@support WhatsApp,Facebook
+    public abstract  void groupVideoCall(String... users);
+}
+
+
+public class Facebook extends SocialMedia {
+
+    public void chatWithFriend() {
+
+    }
+
+    public void publishPost(Object post) {
+
+    }
+
+    public void sendPhotosAndVideos() {
+
+    }
+
+    public void groupVideoCall(String... users) {
+
+    }
+}
+
+public class Instagram extends SocialMedia {
+
+    public void chatWithFriend() {
+
+    }
+
+    public void publishPost(Object post) {
+
+    }
+
+    public void sendPhotosAndVideos() {
+
+    }
+
+    public void groupVideoCall(String... users) {
+//not applicable
+    }
+}
+
+
+public class Whatsapp extends SocialMedia {
+    public void chatWithFriend() {
+
+    }
+
+    public void publishPost(Object post) {
+//Not applicable
+    }
+
+    public void sendPhotosAndVideos() {
+
+    }
+
+    public void groupVideoCall(String... users) {
+
+    }
+}
+
+//                  SOLUTION
+
+create intercace SocialMedia and it have two functionalities chatWithFriend(),sendPhotosAndVideos(); because both functionalities support by all clients 
+
+public interface SocialMedia {
+
+    public   void chatWithFriend();
+
+    public   void sendPhotosAndVideos();
+
+}
+
+and create two more interfaces 
+
+one interface have PostMediaManager functionality and other have SocialVideoCallManager  like
+
+public interface PostMediaManager {
+
+    public  void publishPost(Object post);
+}
+
+public interface SocialVideoCallManager {
+    public void groupVideoCall(String... users);
+}
+
+public class Instagram implements SocialMedia,PostMediaManager{
+
+    public void publishPost(Object post) {
+
+    }
+
+    public void chatWithFriend() {
+
+    }
+
+    public void sendPhotosAndVideos() {
+
+    }
+}
+
+public class WhatsApp implements SocialMedia,SocialVideoCallManager {
+    public void chatWithFriend() {
+
+    }
+
+    public void sendPhotosAndVideos() {
+
+    }
+
+    public void groupVideoCall(String... users) {
+
+    }
+}
+
+
+I : Interface Segregation Principle (ISP):According to this principle a larger interface split into smaller ones .Because the implementation class use only the methods that are required .we should not force to the clients to use all the methods
+
+like i have a interface and it have 5 methods and a class implements that interface and this class need only 3 methods we do not force to the class to implements all the 5 methods 
+
+like i have a interface it have 3 methods 
+
+public interface UPIPayments
+{
+public void payMoney();
+public void getScratchCard();
+public void getCashBack();
+}
+
+
+
+
+public class GooglePay implements UPIPayments,CashBackManager {
+
+    public void payMoney() {
+
+    }
+
+    public void getScratchCard() {
+
+    }
+
+    public void getCashBackAsCreditBalance() {
+      //this features is there in gpay
+    }
+}
+ 
+only GooglePay support payMoney()  ,getScratchCard() and getCashBackAsCreditBalance() Paytm and Phonepe not support getCashBackAsCreditBalance() so we not to implements getCashBackAsCreditBalance() 
+
+for this 
+ create two interfaces for UPIPayments like 
+
+ public interface UPIPayments
+{
+public void payMoney();
+public void getScratchCard();
+}
+
+and
+
+
+public interface CashBackManager {
+
+    public void getCashBackAsCreditBalance();
+}
+
+now 
+crate the implementations and implements the interface according to the requirements like 
+
+public class GooglePay implements UPIPayments,CashBackManager {
+
+    public void payMoney() {
+
+    }
+
+    public void getScratchCard() {
+
+    }
+
+    public void getCashBackAsCreditBalance() {
+      //this features is there in gpay
+    }
+}
+
+public class Paytm implements UPIPayments {
+
+    public void payMoney() {
+
+    }
+
+    public void getScratchCard() {
+
+    }
+
+
+}
+
+public class Phonepe implements UPIPayments {
+    public void payMoney() {
+
+    }
+
+    public void getScratchCard() {
+
+    }
+
+
+}
+
+
+D : Dependency Inversion Principle (DIP):According to this principle high level modules should not depend on the low level modules but both depend on the abstraction
+
+public class CreditCard{
+ public void doTransaction()
+{
+SOP("payment using cedit card");
+}
+}
+
+
+public class DreditCard{
+ public void doTransaction()
+{
+SOP("payment using Dedit card");
+}
+}
+
+public class ShoippingMall
+{
+private DebitCard debitCard;
+
+public void doTrancsaction(long amount)
+{
+debitCard.doTrancsaction(amount);
+}
+}
+
+in this case ShoippingMall class tightly coupled on DreditCard ,suppose i have a problem in my DreditCard then i will go for credit card
+
+for credit card i have lot of changes  because  ShoippingMall tightly coupled on DreditCard
+
+
+public class ShoippingMall
+{
+private CreditCard creditCard;
+
+public void doTrancsaction(long amount)
+{
+creditCard.doTrancsaction(amount);
+}
+}
+
+it does not support dependency inversion principle 
+
+for this create the interface 
+
+public interface BankCard {
+    public void doTransaction(long amount);
+
+ public static void main(String[] args) {
+       // DebitCard debitCard=new DebitCard();
+  
+}
+
+public class CreditCard implements BankCard{
+
+    public void doTransaction(long amount){
+        System.out.println("payment using Credit card");
+
+ public static void main(String[] args) {
+    
+       // CreditCard creditCard=new CreditCard();
+    }
+}
+
+public class DebitCard implements BankCard{
+
+    public void doTransaction(long amount){
+        System.out.println("payment using Debit card");
+
+
+    }
+}
+
+public class ShoppingMall {
+
+    private BankCard bankCard;
+
+    public ShoppingMall(BankCard bankCard) {
+        this.bankCard = bankCard;
+    }
+
+    public void doPurchaseSomething(long amount){
+        bankCard.doTransaction(amount);
+    }
+
+    public static void main(String[] args) {
+       // DebitCard debitCard=new DebitCard();
+       // CreditCard creditCard=new CreditCard();
+
+        BankCard bankCard=new CreditCard();
+        ShoppingMall shoppingMall=new ShoppingMall(bankCard);
+        shoppingMall.doPurchaseSomething(5000);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
